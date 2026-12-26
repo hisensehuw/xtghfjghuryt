@@ -1,141 +1,731 @@
-{
-    "manifest_version": 3,
-    "name": "AI Side Panel",
-    "permissions": [
-        "sidePanel",
-        "activeTab",
-        "scripting",
-        "contextMenus",
-        "tabs",
-        "declarativeNetRequest",
-        "declarativeNetRequestFeedback",
-        "commands",
-        "storage"
-    ],
-    "description": "__MSG_appDescription__",
-    "version": "1.6.1",
-    "side_panel": {
-        "default_path": "sidepanel.html"
-    },
-    "content_scripts": [
-        {
-            "matches": [
-                "*://chatgpt.com/*",
-                "*://chat.openai.com/*",
-                "*://gemini.google.com/*",
-                "*://claude.ai/*",
-                "*://chat.qwen.ai/*",
-                "*://qwen.ai/*",
-                "*://chat.z.ai/*",
-                "*://z.ai/*",
-                "*://copilot.microsoft.com/*",
-                "*://www.bing.com/chat*",
-                "*://kimi.com/*",
-                "*://www.kimi.com/*",
-                "*://x.ai/*",
-                "*://chat.deepseek.com/*"
-            ],
-            "js": [
-                "modules/neural-nav/neural-nav-bundle.js"
-            ],
-            "css": [
-                "styles/nav-styles.css"
-            ],
-            "run_at": "document_idle"
-        },
-        {
-            "matches": [
-                "*://claude.ai/*"
-            ],
-            "js": [
-                "modules/claude-temp-hamburger.js"
-            ],
-            "run_at": "document_start",
-            "all_frames": true
-        },
-        {
-            "matches": [
-                "*://chatgpt.com/*",
-                "*://chat.openai.com/*",
-                "*://gemini.google.com/*",
-                "*://claude.ai/*",
-                "*://chat.qwen.ai/*",
-                "*://qwen.ai/*",
-                "*://chat.z.ai/*",
-                "*://z.ai/*",
-                "*://copilot.microsoft.com/*",
-                "*://www.bing.com/chat*",
-                "*://kimi.com/*",
-                "*://www.kimi.com/*",
-                "*://x.ai/*",
-                "*://chat.deepseek.com/*"
-            ],
-            "js": [
-                "modules/privacy-mask/privacy-mask-bundle.js"
-            ],
-            "css": [
-                "modules/privacy-mask/privacy-mask.css"
-            ],
-            "run_at": "document_idle"
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Ты красивая? ✨</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
         }
-    ],
-    "icons": {
-        "128": "images/icon128.png",
-        "48": "images/icon48.png",
-        "32": "images/icon32.png",
-        "16": "images/icon16.png"
-    },
-    "background": {
-        "service_worker": "background.js",
-        "type": "module"
-    },
-    "web_accessible_resources": [
-        {
-            "matches": [
-                "<all_urls>"
-            ],
-            "resources": [
-                "sidepanel.html",
-                "nav-styles.css",
-                "images/icon16.png",
-                "images/icon32.png",
-                "images/icon48.png",
-                "images/icon128.png",
-                "modules/defuddle/defuddle.min.js"
-            ],
-            "use_dynamic_url": true
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Nunito', sans-serif;
         }
-    ],
-    "host_permissions": [
-        "<all_urls>"
-    ],
-    "action": {},
-    "commands": {
-        "_execute_action": {
-            "description": "Shortcut for execute extension",
-            "suggested_key": {
-                "default": "Alt+Q",
-                "mac": "Command+Shift+A"
+
+        body {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #ffd1dc 0%, #ffb6c1 25%, #ff9ebb 50%, #f8c8dc 75%, #ffd1dc 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 12s ease infinite;
+            position: relative;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            25% { background-position: 50% 100%; }
+            50% { background-position: 100% 50%; }
+            75% { background-position: 50% 0%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Плавающие световые пятна */
+        .blob {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.6;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .blob-1 {
+            width: 350px;
+            height: 350px;
+            background: rgba(255, 182, 193, 0.7);
+            top: -80px;
+            left: -80px;
+            animation: floatBlob1 18s ease-in-out infinite;
+        }
+
+        .blob-2 {
+            width: 280px;
+            height: 280px;
+            background: rgba(255, 158, 187, 0.5);
+            bottom: -60px;
+            right: -60px;
+            animation: floatBlob2 22s ease-in-out infinite;
+        }
+
+        .blob-3 {
+            width: 200px;
+            height: 200px;
+            background: rgba(248, 200, 220, 0.6);
+            top: 40%;
+            left: 60%;
+            animation: floatBlob3 15s ease-in-out infinite;
+        }
+
+        .blob-4 {
+            width: 250px;
+            height: 250px;
+            background: rgba(255, 209, 220, 0.5);
+            top: 60%;
+            left: 10%;
+            animation: floatBlob4 20s ease-in-out infinite;
+        }
+
+        .blob-5 {
+            width: 180px;
+            height: 180px;
+            background: rgba(255, 220, 230, 0.6);
+            top: 10%;
+            right: 20%;
+            animation: floatBlob5 16s ease-in-out infinite;
+        }
+
+        @keyframes floatBlob1 {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(60px, 80px) scale(1.1); }
+            66% { transform: translate(-30px, 50px) scale(0.95); }
+        }
+
+        @keyframes floatBlob2 {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(-70px, -60px) scale(1.15); }
+            66% { transform: translate(40px, -30px) scale(0.9); }
+        }
+
+        @keyframes floatBlob3 {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(-80px, 40px) scale(1.2); }
+        }
+
+        @keyframes floatBlob4 {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(60px, -50px) scale(1.1); }
+        }
+
+        @keyframes floatBlob5 {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(-40px, 60px) scale(1.05); }
+            66% { transform: translate(30px, -40px) scale(0.95); }
+        }
+
+        /* Glassmorphism стили */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            border-radius: 32px;
+            box-shadow:
+                0 8px 32px rgba(255, 154, 187, 0.2),
+                0 2px 8px rgba(255, 255, 255, 0.3) inset;
+            padding: 48px 40px;
+            text-align: center;
+            position: relative;
+            z-index: 10;
+            max-width: 480px;
+            width: 90vw;
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+
+        .glass-card.fade-out {
+            opacity: 0;
+            transform: scale(0.9);
+            pointer-events: none;
+        }
+
+        .glass-card.fade-in {
+            opacity: 0;
+            transform: scale(0.9);
+        }
+
+        .glass-card.visible {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        /* Заголовок */
+        .card-title {
+            font-size: clamp(1.8rem, 5vw, 2.8rem);
+            font-weight: 800;
+            color: #5c1a3a;
+            margin-bottom: 12px;
+            line-height: 1.3;
+        }
+
+        .card-subtitle {
+            font-size: clamp(0.95rem, 2.5vw, 1.2rem);
+            font-weight: 600;
+            color: #7a3b5a;
+            margin-bottom: 32px;
+            opacity: 0.85;
+        }
+
+        /* SVG иконка */
+        .icon-container {
+            margin-bottom: 16px;
+        }
+
+        .icon-container svg {
+            width: 48px;
+            height: 48px;
+            filter: drop-shadow(0 2px 4px rgba(255, 100, 150, 0.3));
+        }
+
+        /* Кнопки */
+        .buttons-container {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 16px 48px;
+            font-family: 'Nunito', sans-serif;
+            font-size: clamp(1.1rem, 3vw, 1.4rem);
+            font-weight: 700;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            border-radius: 24px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            outline: none;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .btn-yes {
+            background: rgba(255, 180, 200, 0.5);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            color: #5c1a3a;
+            box-shadow:
+                0 4px 16px rgba(255, 154, 187, 0.3),
+                0 1px 4px rgba(255, 255, 255, 0.4) inset;
+        }
+
+        .btn-yes:hover {
+            transform: scale(1.08);
+            box-shadow:
+                0 6px 24px rgba(255, 130, 170, 0.45),
+                0 2px 8px rgba(255, 255, 255, 0.5) inset;
+            background: rgba(255, 190, 210, 0.65);
+        }
+
+        .btn-yes:active {
+            transform: scale(1.02);
+        }
+
+        .btn-no {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            color: #7a3b5a;
+            box-shadow:
+                0 4px 12px rgba(200, 150, 170, 0.2),
+                0 1px 4px rgba(255, 255, 255, 0.3) inset;
+            position: fixed;
+            z-index: 100;
+            transition: all 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        .btn-no.hidden {
+            opacity: 0;
+            pointer-events: none;
+            transform: scale(0.5);
+        }
+
+        .btn-no .funny-text {
+            display: block;
+            font-size: 0.7em;
+            margin-top: 4px;
+            opacity: 0.8;
+            transition: all 0.3s ease;
+        }
+
+        /* Финальный экран */
+        .final-card {
+            position: absolute;
+            z-index: 10;
+            display: none;
+        }
+
+        .final-card.show {
+            display: block;
+        }
+
+        .final-title {
+            font-size: clamp(2rem, 6vw, 3.2rem);
+            font-weight: 800;
+            color: #5c1a3a;
+            margin-bottom: 12px;
+        }
+
+        .final-subtitle {
+            font-size: clamp(0.95rem, 2.5vw, 1.15rem);
+            font-weight: 600;
+            color: #7a3b5a;
+            margin-bottom: 36px;
+            opacity: 0.85;
+        }
+
+        .btn-restart {
+            padding: 12px 32px;
+            font-family: 'Nunito', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 600;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            border-radius: 20px;
+            color: #7a3b5a;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            outline: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .btn-restart:hover {
+            background: rgba(255, 255, 255, 0.35);
+            transform: scale(1.05);
+        }
+
+        /* Canvas для салюта */
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        /* Адаптивность */
+        @media (max-width: 480px) {
+            .glass-card {
+                padding: 36px 24px;
+                border-radius: 24px;
             }
-        },
-        "next_ai_model": {
-            "description": "Switch to next AI model",
-            "suggested_key": {
-                "default": "Alt+Shift+N"
+
+            .buttons-container {
+                gap: 14px;
             }
-        },
-        "previous_ai_model": {
-            "description": "Switch to previous AI model",
-            "suggested_key": {
-                "default": "Alt+Shift+P"
-            }
-        },
-        "toggle_neural_nav": {
-            "description": "Toggle Neural Nav panel",
-            "suggested_key": {
-                "default": "Ctrl+Period"
+
+            .btn {
+                padding: 14px 36px;
             }
         }
-    },
-    "default_locale": "en"
-}
+
+        @media (max-width: 360px) {
+            .glass-card {
+                padding: 28px 18px;
+            }
+
+            .btn {
+                padding: 12px 28px;
+                font-size: 1rem;
+            }
+        }
+
+        @media (min-width: 2000px) {
+            .glass-card {
+                max-width: 600px;
+                padding: 64px 56px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Плавающие световые пятна -->
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+    <div class="blob blob-4"></div>
+    <div class="blob blob-5"></div>
+
+    <!-- Canvas для салюта -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Экран 1: Главный вопрос -->
+    <div class="glass-card visible" id="main-card">
+        <div class="icon-container">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="#ff6b9d"/>
+            </svg>
+        </div>
+        <h1 class="card-title">Ты красивая? ✨</h1>
+        <p class="card-subtitle">Ответь честно...</p>
+        <div class="buttons-container">
+            <button class="btn btn-yes" id="btn-yes">Да 💖</button>
+        </div>
+    </div>
+
+    <!-- Убегающая кнопка "Нет" -->
+    <button class="btn btn-no" id="btn-no">Нет</button>
+
+    <!-- Экран 2: Финал -->
+    <div class="glass-card final-card" id="final-card">
+        <div class="icon-container">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="#ff4081"/>
+            </svg>
+        </div>
+        <h1 class="final-title">Молодееец! 💖</h1>
+        <p class="final-subtitle">И не думай больше нажимать «Нет» 😉</p>
+        <button class="btn-restart" id="btn-restart">Пройти ещё раз 🔄</button>
+    </div>
+
+    <script>
+        // Элементы
+        const mainCard = document.getElementById('main-card');
+        const finalCard = document.getElementById('final-card');
+        const btnYes = document.getElementById('btn-yes');
+        const btnNo = document.getElementById('btn-no');
+        const btnRestart = document.getElementById('btn-restart');
+        const canvas = document.getElementById('confetti-canvas');
+        const ctx = canvas.getContext('2d');
+
+        // Состояние
+        let attemptCount = 0;
+        let yesScale = 1;
+        let funnyMessages = [
+            'Не попадёшь!',
+            'Даже не думай',
+            'Мимо 😜',
+            'Жми Да!',
+            'Ха-ха! 🙈',
+            'Не-а!',
+            'Почти... нет!',
+            'Сдавайся!',
+            'Ну куда ты?',
+            'Точно нет? 🤔'
+        ];
+        let currentMessageIndex = 0;
+        let confettiParticles = [];
+        let animationId = null;
+
+        // Размер canvas
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        // Позиционирование кнопки "Нет"
+        function positionNoButton() {
+            const btnRect = btnNo.getBoundingClientRect();
+            const padding = 20;
+            const maxX = window.innerWidth - btnRect.width - padding;
+            const maxY = window.innerHeight - btnRect.height - padding;
+
+            const newX = Math.random() * (maxX - padding) + padding;
+            const newY = Math.random() * (maxY - padding) + padding;
+
+            btnNo.style.left = newX + 'px';
+            btnNo.style.top = newY + 'px';
+        }
+
+        // Начальная позиция кнопки "Нет"
+        function initNoButton() {
+            btnNo.classList.remove('hidden');
+            btnNo.innerHTML = 'Нет';
+            const btnRect = btnNo.getBoundingClientRect();
+            const mainRect = mainCard.getBoundingClientRect();
+
+            // Позиция справа от карточки или в случайном месте
+            let startX, startY;
+            const padding = 20;
+
+            // Пробуем разместить справа от карточки
+            startX = mainRect.right + 30;
+            startY = mainRect.top + mainRect.height / 2 - btnRect.height / 2;
+
+            // Если не помещается справа, размещаем в случайном месте
+            if (startX + btnRect.width > window.innerWidth - padding) {
+                startX = Math.random() * (window.innerWidth - btnRect.width - padding * 2) + padding;
+                startY = Math.random() * (window.innerHeight - btnRect.height - padding * 2) + padding;
+            }
+
+            // Проверяем что не перекрывает основную карточку
+            if (isOverlapping(startX, startY, btnRect.width, btnRect.height, mainRect)) {
+                startX = padding + 10;
+                startY = window.innerHeight - btnRect.height - padding - 10;
+            }
+
+            btnNo.style.left = startX + 'px';
+            btnNo.style.top = startY + 'px';
+        }
+
+        // Проверка пересечения прямоугольников
+        function isOverlapping(x, y, w, h, rect) {
+            return !(x + w < rect.left || x > rect.right || y + h < rect.top || y > rect.bottom);
+        }
+
+        // Убегание кнопки
+        function escapeButton(e) {
+            if (e) e.preventDefault();
+
+            attemptCount++;
+
+            // Увеличиваем кнопку "Да"
+            yesScale += 0.06;
+            if (yesScale > 1.6) yesScale = 1.6;
+            btnYes.style.transform = `scale(${yesScale})`;
+
+            // Меняем текст на кнопке "Нет"
+            currentMessageIndex = (currentMessageIndex + 1) % funnyMessages.length;
+            btnNo.innerHTML = `Нет<span class="funny-text">${funnyMessages[currentMessageIndex]}</span>`;
+
+            // Перемещаем кнопку в случайное место
+            const btnRect = btnNo.getBoundingClientRect();
+            const mainRect = mainCard.getBoundingClientRect();
+            const padding = 20;
+            const maxX = window.innerWidth - btnRect.width - padding;
+            const maxY = window.innerHeight - btnRect.height - padding;
+
+            let newX, newY;
+            let attempts = 0;
+
+            do {
+                newX = Math.random() * (maxX - padding) + padding;
+                newY = Math.random() * (maxY - padding) + padding;
+                attempts++;
+            } while (
+                attempts < 20 &&
+                (isOverlapping(newX, newY, btnRect.width, btnRect.height, mainRect) ||
+                 Math.abs(newX - btnRect.left) < 50 && Math.abs(newY - btnRect.top) < 50)
+            );
+
+            btnNo.style.left = newX + 'px';
+            btnNo.style.top = newY + 'px';
+        }
+
+        // События для кнопки "Нет"
+        btnNo.addEventListener('mouseenter', escapeButton);
+        btnNo.addEventListener('touchstart', function(e) {
+            e.preventDefault();
+            escapeButton(e);
+        }, { passive: false });
+
+        // Предотвращаем клик по "Нет"
+        btnNo.addEventListener('click', function(e) {
+            e.preventDefault();
+            escapeButton(e);
+        });
+
+        // Нажатие "Да"
+        btnYes.addEventListener('click', function() {
+            showFinalScreen();
+        });
+
+        // Показать финальный экран
+        function showFinalScreen() {
+            // Скрываем кнопку "Нет"
+            btnNo.classList.add('hidden');
+
+            // Анимация исчезновения первой карточки
+            mainCard.classList.remove('visible');
+            mainCard.classList.add('fade-out');
+
+            // Показываем финальную карточку
+            setTimeout(() => {
+                mainCard.style.display = 'none';
+                finalCard.classList.add('show');
+                finalCard.classList.add('fade-in');
+
+                // Запускаем анимацию появления
+                requestAnimationFrame(() => {
+                    requestAnimationFrame(() => {
+                        finalCard.classList.remove('fade-in');
+                        finalCard.classList.add('visible');
+                    });
+                });
+
+                // Запускаем салют
+                startConfetti();
+            }, 500);
+        }
+
+        // Салют из сердечек и блёсток
+        function startConfetti() {
+            confettiParticles = [];
+
+            const colors = ['#ff6b9d', '#ff4081', '#ff80ab', '#f8bbd0', '#ffd1dc', '#ffb6c1', '#ff9ebb', '#ffffff'];
+            const shapes = ['heart', 'circle', 'star'];
+
+            // Создаём частицы волнами
+            function createWave() {
+                for (let i = 0; i < 30; i++) {
+                    setTimeout(() => {
+                        const particle = {
+                            x: Math.random() * canvas.width,
+                            y: canvas.height + 20,
+                            vx: (Math.random() - 0.5) * 6,
+                            vy: -(Math.random() * 8 + 6),
+                            size: Math.random() * 12 + 6,
+                            color: colors[Math.floor(Math.random() * colors.length)],
+                            shape: shapes[Math.floor(Math.random() * shapes.length)],
+                            rotation: Math.random() * Math.PI * 2,
+                            rotationSpeed: (Math.random() - 0.5) * 0.1,
+                            opacity: 1,
+                            gravity: 0.12,
+                            life: 1
+                        };
+                        confettiParticles.push(particle);
+                    }, i * 50);
+                }
+            }
+
+            createWave();
+            setTimeout(createWave, 800);
+            setTimeout(createWave, 1600);
+
+            // Запускаем анимацию
+            animateConfetti();
+        }
+
+        function animateConfetti() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            confettiParticles.forEach((p, index) => {
+                p.x += p.vx;
+                p.vy += p.gravity;
+                p.y += p.vy;
+                p.rotation += p.rotationSpeed;
+                p.life -= 0.005;
+                p.opacity = p.life;
+
+                if (p.life <= 0 || p.y > canvas.height + 50) {
+                    confettiParticles.splice(index, 1);
+                    return;
+                }
+
+                ctx.save();
+                ctx.translate(p.x, p.y);
+                ctx.rotate(p.rotation);
+                ctx.globalAlpha = p.opacity;
+
+                if (p.shape === 'heart') {
+                    drawHeart(ctx, 0, 0, p.size, p.color);
+                } else if (p.shape === 'circle') {
+                    ctx.beginPath();
+                    ctx.arc(0, 0, p.size / 2, 0, Math.PI * 2);
+                    ctx.fillStyle = p.color;
+                    ctx.fill();
+                } else if (p.shape === 'star') {
+                    drawStar(ctx, 0, 0, p.size, p.color);
+                }
+
+                ctx.restore();
+            });
+
+            if (confettiParticles.length > 0) {
+                animationId = requestAnimationFrame(animateConfetti);
+            } else {
+                // Запускаем ещё волны если нужно
+                setTimeout(() => {
+                    if (finalCard.classList.contains('show')) {
+                        startConfetti();
+                    }
+                }, 2000);
+            }
+        }
+
+        function drawHeart(ctx, x, y, size, color) {
+            ctx.beginPath();
+            const s = size / 2;
+            ctx.moveTo(x, y + s * 0.3);
+            ctx.bezierCurveTo(x, y - s * 0.5, x - s, y - s * 0.5, x - s, y + s * 0.1);
+            ctx.bezierCurveTo(x - s, y + s * 0.6, x, y + s, x, y + s * 1.2);
+            ctx.bezierCurveTo(x, y + s, x + s, y + s * 0.6, x + s, y + s * 0.1);
+            ctx.bezierCurveTo(x + s, y - s * 0.5, x, y - s * 0.5, x, y + s * 0.3);
+            ctx.fillStyle = color;
+            ctx.fill();
+        }
+
+        function drawStar(ctx, x, y, size, color) {
+            ctx.beginPath();
+            const spikes = 5;
+            const outerRadius = size / 2;
+            const innerRadius = outerRadius / 2;
+
+            for (let i = 0; i < spikes * 2; i++) {
+                const radius = i % 2 === 0 ? outerRadius : innerRadius;
+                const angle = (i * Math.PI) / spikes - Math.PI / 2;
+                const px = x + Math.cos(angle) * radius;
+                const py = y + Math.sin(angle) * radius;
+                if (i === 0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+            ctx.fillStyle = color;
+            ctx.fill();
+        }
+
+        // Перезапуск
+        btnRestart.addEventListener('click', function() {
+            // Останавливаем салют
+            if (animationId) {
+                cancelAnimationFrame(animationId);
+            }
+            confettiParticles = [];
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Сбрасываем состояние
+            attemptCount = 0;
+            yesScale = 1;
+            currentMessageIndex = 0;
+            btnYes.style.transform = 'scale(1)';
+
+            // Скрываем финальную карточку
+            finalCard.classList.remove('show', 'visible', 'fade-in');
+
+            // Показываем главную карточку
+            mainCard.style.display = '';
+            mainCard.classList.remove('fade-out');
+            mainCard.classList.add('visible');
+
+            // Переинициализируем кнопку "Нет"
+            setTimeout(() => {
+                initNoButton();
+            }, 100);
+        });
+
+        // Инициализация
+        window.addEventListener('load', function() {
+            setTimeout(initNoButton, 100);
+        });
+
+        // При ресайзе перепозиционируем кнопку если нужно
+        window.addEventListener('resize', function() {
+            if (!btnNo.classList.contains('hidden')) {
+                const btnRect = btnNo.getBoundingClientRect();
+                const padding = 20;
+
+                // Если кнопка вышла за пределы
+                if (btnRect.right > window.innerWidth - padding ||
+                    btnRect.bottom > window.innerHeight - padding ||
+                    btnRect.left < padding ||
+                    btnRect.top < padding) {
+                    positionNoButton();
+                }
+            }
+        });
+    </script>
+</body>
+</html>
